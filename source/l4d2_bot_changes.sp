@@ -52,13 +52,13 @@ public void OnPluginStart()
 	if (!hGamedata)
 		ThrowError("Could not find gamedata file: l4d2.playerbotchanges!");
 	
-	int iFailCouint = 0;
+	int iFailCount = 0;
 	
 	if (!RegisterHook(hGamedata, m_hIsBot, "CBasePlayer::IsBot"))
-		iFailCouint++;
+		iFailCount++;
 	
-	if (iFailCouint > 0)
-		ThrowError("GameData file has %d problem(s)!", iFailCouint);
+	if (iFailCount > 0)
+		ThrowError("GameData file has %d problem(s)!", iFailCount);
 	
 	hGamedata.Close();
 }
@@ -146,7 +146,7 @@ static bool RegisterHook(GameData gd, DynamicHook &hook, const char[] fnName)
 {
 	hook = DynamicHook.FromConf(gd, fnName);
 	
-	if (hook == null)
+	if (!hook)
 	{
 		LogError("Failed to setup DynamicHook for \"%s\"!", fnName);
 		return false;
