@@ -249,6 +249,18 @@ bool IsValidZombiePlayerBot(int client)
 	return IsNextBotPlayer(client);
 }
 
+int GetInfectedFlags(int infected)
+{
+	static int iOffset = -1;
+	
+	//m_nInfectedFlags
+	//TODO: verify this is correct
+	if (iOffset == -1)
+		iOffset = GetEntSendPropOffs(infected, "m_nFallenFlags", true) - 4;
+	
+	return GetEntData(infected, iOffset);
+}
+
 static bool RegisterHook(GameData gd, DynamicHook &hook, const char[] fnName)
 {
 	hook = DynamicHook.FromConf(gd, fnName);
