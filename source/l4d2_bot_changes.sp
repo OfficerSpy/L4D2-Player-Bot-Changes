@@ -10,6 +10,8 @@
 #define TEAM_SURVIVOR	2
 #define TEAM_ZOMBIE	3
 
+#define DMG_SPITTER_ACID	DMG_ENERGYBEAM
+
 enum //explosion_t
 {
 	EXPLOSION_DEFAULT = 0,
@@ -19,6 +21,7 @@ enum //explosion_t
 };
 
 static bool m_bPropHit;
+static bool m_bGasCanHit;
 
 static DynamicHook m_hIsBot;
 
@@ -40,7 +43,8 @@ public Plugin myinfo =
 
 public void OnPluginStart()
 {
-	pbc_bot_survivor_damage_prop = CreateConVar("sm_pbc_bot_survivor_damage_prop", "1", "Let survivor bots damage props", FCVAR_NOTIFY);
+	pbc_bot_survivor_damage_prop = CreateConVar("sm_pbc_bot_survivor_damage_prop", "1", "Let survivor bots damage explosive props", FCVAR_NOTIFY);
+	pbc_bot_survivor_damage_gascan = CreateConVar("sm_pbc_bot_survivor_damage_gascan", "1", "Let survivor bots damage props", FCVAR_NOTIFY);
 	pbc_bot_spitter_damage_gascan = CreateConVar("sm_pbc_bot_spitter_damage_gascan", "1", "Let spitter bots damage gas cans", FCVAR_NOTIFY);
 	pbc_bot_survivor_trigger_car_alarm = CreateConVar("sm_pbc_bot_survivor_trigger_car_alarm", "1", "Let survivor bots trigger car alarms", FCVAR_NOTIFY);
 	pbc_bot_survivor_startle_witch = CreateConVar("sm_pbc_bot_survivor_startle_witch", "1", "Let survivor bots startle the wandering witch", FCVAR_NOTIFY);
@@ -74,10 +78,15 @@ public void OnClientPutInServer(int client)
 
 public void OnEntityCreated(int entity, const char[] classname)
 {
-	if (!strcmp(classname, "physics_prop", false))
+	if (!strcmp(classname, "physics_prop"))
 	{
 		SDKHook(entity, SDKHook_OnTakeDamage, PropPhysics_OnTakeDamage);
 		SDKHook(entity, SDKHook_OnTakeDamagePost, PropPhysics_OnTakeDamagePost);
+	}
+	else if (!strcmp(classname, "weapon_gascan"))
+	{
+		SDKHook(entity, SDKHook_OnTakeDamage, GasCan_OnTakeDamage);
+		SDKHook(entity, SDKHook_OnTakeDamagePost, GasCan_OnTakeDamagePost);
 	}
 }
 
@@ -97,9 +106,34 @@ public void PropPhysics_OnTakeDamagePost(int victim, int attacker, int inflictor
 	m_bPropHit = false;
 }
 
+public Action GasCan_OnTakeDamage(int victim, int &attacker, int &inflictor, float &damage, int &damagetype, int &weapon, float damageForce[3], float damagePosition[3], int damagecustom)
+{
+	if (pbc_bot_survivor_damage_gascan.BoolValue && IsValidSurvivorBot(attacker))
+	{
+		//Allows bots to damage gas cans
+		m_bGasCanHit = true;
+	}
+	
+	if (pbc_bot_spitter_damage_gascan.BoolValue && damagetype & DMG_SPITTER_ACID && IsValidZombiePlayerBot(attacker))
+	{
+		if (GetEntProp(victim, Prop_Data, "m_bVulnerableToSpit"))
+		{
+			//Let spitter bots damage Scavenge gas cans
+			m_bGasCanHit = true;
+		}
+	}
+	
+	return Plugin_Continue;
+}
+
+public void GasCan_OnTakeDamagePost(int victim, int attacker, int inflictor, float damage, int damagetype, int weapon, const float damageForce[3], const float damagePosition[3], int damagecustom)
+{
+	m_bGasCanHit = false;
+}
+
 public MRESReturn DHookCallback_IsBot_Post(int pThis, DHookReturn hReturn)
 {
-	if (m_bPropHit)
+	if (m_bPropHit || m_bGasCanHit)
 	{
 		hReturn.Value = false;
 		
@@ -140,6 +174,17 @@ int GetExplosionType(int prop)
 		iOffset = FindDataMapInfo(prop, "m_flDefaultFadeScale") + 8;
 	
 	return GetEntData(prop, iOffset);
+}
+
+bool IsValidZombiePlayerBot(int client)
+{
+	if (client < 1 || client > MaxClients)
+		return false;
+	
+	if (GetClientTeam(client) != TEAM_ZOMBIE)
+		return false;
+	
+	return IsNextBotPlayer(client);
 }
 
 static bool RegisterHook(GameData gd, DynamicHook &hook, const char[] fnName)
