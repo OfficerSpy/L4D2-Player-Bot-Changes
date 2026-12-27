@@ -28,6 +28,7 @@ static bool m_bCarTouched;
 static DynamicHook m_hIsBot;
 
 ConVar pbc_bot_survivor_damage_prop;
+ConVar pbc_bot_survivor_damage_gascan;
 ConVar pbc_bot_spitter_damage_gascan;
 ConVar pbc_bot_survivor_trigger_car_alarm;
 ConVar pbc_bot_survivor_startle_witch;
