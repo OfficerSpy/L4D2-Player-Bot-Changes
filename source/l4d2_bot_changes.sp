@@ -22,6 +22,8 @@ enum //explosion_t
 
 static bool m_bPropHit;
 static bool m_bGasCanHit;
+static bool m_bCarHit;
+static bool m_bCarTouched;
 
 static DynamicHook m_hIsBot;
 
@@ -67,6 +69,14 @@ public void OnPluginStart()
 	hGamedata.Close();
 }
 
+public void OnMapStart()
+{
+	m_bPropHit = false;
+	m_bGasCanHit = false;
+	m_bCarHit = false;
+	m_bCarTouched = false;
+}
+
 public void OnClientPutInServer(int client)
 {
 	SDKHook(client, SDKHook_OnTakeDamage, Player_OnTakeDamage);
@@ -87,6 +97,19 @@ public void OnEntityCreated(int entity, const char[] classname)
 	{
 		SDKHook(entity, SDKHook_OnTakeDamage, GasCan_OnTakeDamage);
 		SDKHook(entity, SDKHook_OnTakeDamagePost, GasCan_OnTakeDamagePost);
+	}
+	else if (!strcmp(classname, "prop_car_alarm"))
+	{
+		SDKHook(entity, SDKHook_OnTakeDamage, CarProp_OnTakeDamage);
+		SDKHook(entity, SDKHook_OnTakeDamagePost, CarProp_OnTakeDamagePost);
+		SDKHook(entity, SDKHook_Touch, CarProp_Touch);
+		SDKHook(entity, SDKHook_TouchPost, CarProp_TouchPost);
+	}
+	else if (!strcmp(classname, "prop_car_glass"))
+	{
+		//Same logic as prop_car_alarm
+		SDKHook(entity, SDKHook_OnTakeDamage, CarProp_OnTakeDamage);
+		SDKHook(entity, SDKHook_OnTakeDamagePost, CarProp_OnTakeDamagePost);
 	}
 }
 
@@ -131,9 +154,47 @@ public void GasCan_OnTakeDamagePost(int victim, int attacker, int inflictor, flo
 	m_bGasCanHit = false;
 }
 
+public Action CarProp_OnTakeDamage(int victim, int &attacker, int &inflictor, float &damage, int &damagetype, int &weapon, float damageForce[3], float damagePosition[3], int damagecustom)
+{
+	if (pbc_bot_survivor_trigger_car_alarm.BoolValue && !GetEntProp(victim, Prop_Data, "m_bDisabled"))
+	{
+		if (IsValidSurvivorBot(attacker))
+		{
+			//Bots will trigger car alarms
+			m_bCarHit = true;
+		}
+	}
+	
+	return Plugin_Continue;
+}
+
+public void CarProp_OnTakeDamagePost(int victim, int attacker, int inflictor, float damage, int damagetype, int weapon, const float damageForce[3], const float damagePosition[3], int damagecustom)
+{
+	m_bCarHit = false;
+}
+
+public Action CarProp_Touch(int entity, int other)
+{
+	if (bot_survivor_trigger_car_alarm.BoolValue && !GetEntProp(entity, Prop_Data, "m_bDisabled"))
+	{
+		if (IsValidSurvivorBot(other))
+		{
+			//NOTE: car alarms are only triggered this way if the player is dominated by a special infected. it also only works in versus modes
+			m_bCarTouched = true;
+		}
+	}
+	
+	return Plugin_Continue;
+}
+
+public void CarProp_TouchPost(int entity, int other)
+{
+	m_bCarTouched = false;
+}
+
 public MRESReturn DHookCallback_IsBot_Post(int pThis, DHookReturn hReturn)
 {
-	if (m_bPropHit || m_bGasCanHit)
+	if (m_bPropHit || m_bGasCanHit || m_bCarHit || m_bCarTouched)
 	{
 		hReturn.Value = false;
 		
