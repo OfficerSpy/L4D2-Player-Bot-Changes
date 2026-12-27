@@ -47,7 +47,7 @@ public Plugin myinfo =
 public void OnPluginStart()
 {
 	pbc_bot_survivor_damage_prop = CreateConVar("sm_pbc_bot_survivor_damage_prop", "1", "Let survivor bots damage explosive props", FCVAR_NOTIFY);
-	pbc_bot_survivor_damage_gascan = CreateConVar("sm_pbc_bot_survivor_damage_gascan", "1", "Let survivor bots damage props", FCVAR_NOTIFY);
+	pbc_bot_survivor_damage_gascan = CreateConVar("sm_pbc_bot_survivor_damage_gascan", "1", "Let survivor bots damage gas cans", FCVAR_NOTIFY);
 	pbc_bot_spitter_damage_gascan = CreateConVar("sm_pbc_bot_spitter_damage_gascan", "1", "Let spitter bots damage gas cans", FCVAR_NOTIFY);
 	pbc_bot_survivor_trigger_car_alarm = CreateConVar("sm_pbc_bot_survivor_trigger_car_alarm", "1", "Let survivor bots trigger car alarms", FCVAR_NOTIFY);
 	pbc_bot_survivor_startle_witch = CreateConVar("sm_pbc_bot_survivor_startle_witch", "1", "Let survivor bots startle the wandering witch", FCVAR_NOTIFY);
