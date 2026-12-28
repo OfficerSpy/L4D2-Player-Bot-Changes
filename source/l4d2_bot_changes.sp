@@ -26,6 +26,7 @@ static bool m_bPropHit;
 static bool m_bGasCanHit;
 static bool m_bCarHit;
 static bool m_bCarTouched;
+static bool m_bWitchHit;
 
 static DynamicHook m_hIsBot;
 
@@ -204,7 +205,9 @@ public Action Witch_OnTakeDamage(int victim, int &attacker, int &inflictor, floa
 {
 	if (pbc_bot_survivor_startle_witch.BoolValue && GetInfectedFlags(victim) & INFECTED_FLAG_WITCH_WANDERING && GetEntPropFloat(victim, Prop_Send, "m_wanderrage") < 1.0)
 	{
-		if (IsValidSurvivorBot(attacker))
+		//NOTE: m_rage shouldn't be necessary here, but there is a scenario where throwing a vomit jar on her will instantly enrage her
+		//In this case, it would bypass the wander rage and the infected flags
+		if (IsValidSurvivorBot(attacker) && GetEntPropFloat(victim, Prop_Send, "m_rage") < 1.0)
 		{
 			//Let bots piss of the wandering witch!
 			m_bWitchHit = true;
@@ -221,7 +224,7 @@ public void Witch_OnTakeDamagePost(int victim, int attacker, int inflictor, floa
 
 public MRESReturn DHookCallback_IsBot_Post(int pThis, DHookReturn hReturn)
 {
-	if (m_bPropHit || m_bGasCanHit || m_bCarHit || m_bCarTouched)
+	if (m_bPropHit || m_bGasCanHit || m_bCarHit || m_bCarTouched || m_bWitchHit)
 	{
 		hReturn.Value = false;
 		
