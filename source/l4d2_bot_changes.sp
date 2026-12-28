@@ -22,6 +22,7 @@ enum //explosion_t
 	EXPLOSION_FIREWORKS = 3
 };
 
+static int m_iPlayerReviving = -1;
 static bool m_bPropHit;
 static bool m_bGasCanHit;
 static bool m_bCarHit;
@@ -75,10 +76,12 @@ public void OnPluginStart()
 
 public void OnMapStart()
 {
+	m_iPlayerReviving = -1;
 	m_bPropHit = false;
 	m_bGasCanHit = false;
 	m_bCarHit = false;
 	m_bCarTouched = false;
+	m_bWitchHit = false;
 }
 
 public void OnClientPutInServer(int client)
@@ -143,6 +146,7 @@ public Action Player_OnTakeDamageAlive(int victim, int &attacker, int &inflictor
 
 public void Player_OnTakeDamageAlivePost(int victim, int attacker, int inflictor, float damage, int damagetype, int weapon, const float damageForce[3], const float damagePosition[3], int damagecustom)
 {
+	//Clear the reviving player
 	m_iPlayerReviving = -1;
 }
 
@@ -248,7 +252,7 @@ public void Witch_OnTakeDamagePost(int victim, int attacker, int inflictor, floa
 
 public MRESReturn DHookCallback_IsBot_Post(int pThis, DHookReturn hReturn)
 {
-	if (m_bPropHit || m_bGasCanHit || m_bCarHit || m_bCarTouched || m_bWitchHit)
+	if (m_iPlayerReviving != -1 || m_bPropHit || m_bGasCanHit || m_bCarHit || m_bCarTouched || m_bWitchHit)
 	{
 		hReturn.Value = false;
 		
