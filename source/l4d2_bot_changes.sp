@@ -252,7 +252,7 @@ public void Witch_OnTakeDamagePost(int victim, int attacker, int inflictor, floa
 
 public MRESReturn DHookCallback_IsBot_Post(int pThis, DHookReturn hReturn)
 {
-	if (m_iPlayerReviving != -1 || m_bPropHit || m_bGasCanHit || m_bCarHit || m_bCarTouched || m_bWitchHit)
+	if (m_iPlayerReviving == pThis || m_bPropHit || m_bGasCanHit || m_bCarHit || m_bCarTouched || m_bWitchHit)
 	{
 		hReturn.Value = false;
 		
