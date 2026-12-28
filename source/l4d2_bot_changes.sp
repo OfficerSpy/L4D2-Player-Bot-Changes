@@ -122,6 +122,30 @@ public void OnEntityCreated(int entity, const char[] classname)
 	}
 }
 
+public Action Player_OnTakeDamageAlive(int victim, int &attacker, int &inflictor, float &damage, int &damagetype, int &weapon, float damageForce[3], float damagePosition[3], int damagecustom)
+{
+	if (pbc_bot_survivor_reset_revive.BoolValue)
+	{
+		if (IsIncapacitated(victim) && GetClientTeam(victim) == TEAM_SURVIVOR && IsBeingRevived(victim) && !IsHangingFromLedge(victim))
+		{
+			int revivingPlayer = GetEntPropEnt(victim, Prop_Send, "m_reviveOwner");
+			
+			if (revivingPlayer != -1 && IsNextBotPlayer(revivingPlayer))
+			{
+				//Stop being revived from bots
+				//NOTE: this has to work differently from other detours, cause CTerrorPlayer::StopBeingRevived clears the reviving player
+				//so we need to remember who was doing the revive here and then clear it later
+				m_iPlayerReviving = revivingPlayer;
+			}
+		}
+	}
+}
+
+public void Player_OnTakeDamageAlivePost(int victim, int attacker, int inflictor, float damage, int damagetype, int weapon, const float damageForce[3], const float damagePosition[3], int damagecustom)
+{
+	m_iPlayerReviving = -1;
+}
+
 public Action PropPhysics_OnTakeDamage(int victim, int &attacker, int &inflictor, float &damage, int &damagetype, int &weapon, float damageForce[3], float damagePosition[3], int damagecustom)
 {
 	if (pbc_bot_survivor_damage_prop.BoolValue && IsValidSurvivorBot(attacker) && GetExplosionType(victim) != EXPLOSION_DEFAULT)
