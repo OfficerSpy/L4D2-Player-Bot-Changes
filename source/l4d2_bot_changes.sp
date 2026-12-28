@@ -266,6 +266,21 @@ public MRESReturn DHookCallback_IsBot_Post(int pThis, DHookReturn hReturn)
 	return MRES_Ignored;
 }
 
+bool IsIncapacitated(int client)
+{
+	return IsPlayerAlive(client) && GetEntProp(client, Prop_Send, "m_isIncapacitated");
+}
+
+bool IsBeingRevived(int client)
+{
+	return GetEntPropEnt(client, Prop_Send, "m_reviveOwner") == -1 ? false : true;
+}
+
+bool IsHangingFromLedge(int client)
+{
+	return GetEntProp(client, Prop_Send, "m_isHangingFromLedge");
+}
+
 bool IsNextBotPlayer(int client)
 {
 	//TODO: not accurate, but not sure of any other way to tell
