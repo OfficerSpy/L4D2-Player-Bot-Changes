@@ -86,8 +86,8 @@ public void OnMapStart()
 
 public void OnClientPutInServer(int client)
 {
-	SDKHook(client, SDKHook_OnTakeDamage, Player_OnTakeDamage);
 	SDKHook(client, SDKHook_OnTakeDamageAlive, Player_OnTakeDamageAlive);
+	SDKHook(client, SDKHook_OnTakeDamageAlivePost, Player_OnTakeDamageAlivePost);
 	
 	if (IsNextBotPlayer(client))
 		DHookEntity(m_hIsBot, true, client, _, DHookCallback_IsBot_Post);
