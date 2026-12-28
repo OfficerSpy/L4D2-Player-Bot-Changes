@@ -114,6 +114,11 @@ public void OnEntityCreated(int entity, const char[] classname)
 		SDKHook(entity, SDKHook_OnTakeDamage, CarProp_OnTakeDamage);
 		SDKHook(entity, SDKHook_OnTakeDamagePost, CarProp_OnTakeDamagePost);
 	}
+	else if (!strcmp(classname, "witch"))
+	{
+		SDKHook(entity, SDKHook_OnTakeDamage, Witch_OnTakeDamage);
+		SDKHook(entity, SDKHook_OnTakeDamagePost, Witch_OnTakeDamagePost);
+	}
 }
 
 public Action PropPhysics_OnTakeDamage(int victim, int &attacker, int &inflictor, float &damage, int &damagetype, int &weapon, float damageForce[3], float damagePosition[3], int damagecustom)
@@ -193,6 +198,25 @@ public Action CarProp_Touch(int entity, int other)
 public void CarProp_TouchPost(int entity, int other)
 {
 	m_bCarTouched = false;
+}
+
+public Action Witch_OnTakeDamage(int victim, int &attacker, int &inflictor, float &damage, int &damagetype, int &weapon, float damageForce[3], float damagePosition[3], int damagecustom)
+{
+	if (pbc_bot_survivor_startle_witch.BoolValue && GetInfectedFlags(victim) & INFECTED_FLAG_WITCH_WANDERING && GetEntPropFloat(victim, Prop_Send, "m_wanderrage") < 1.0)
+	{
+		if (IsValidSurvivorBot(attacker))
+		{
+			//Let bots piss of the wandering witch!
+			m_bWitchHit = true;
+		}
+	}
+	
+	return Plugin_Continue;
+}
+
+public void Witch_OnTakeDamagePost(int victim, int attacker, int inflictor, float damage, int damagetype, int weapon, const float damageForce[3], const float damagePosition[3], int damagecustom)
+{
+	m_bWitchHit = false;
 }
 
 public MRESReturn DHookCallback_IsBot_Post(int pThis, DHookReturn hReturn)
