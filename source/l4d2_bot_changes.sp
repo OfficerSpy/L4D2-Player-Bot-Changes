@@ -135,7 +135,7 @@ public Action Player_OnTakeDamageAlive(int victim, int &attacker, int &inflictor
 	{
 		if (IsValidSurvivorBot(victim))
 		{
-			//Don't do bot scaling for bots
+			//Don't do bot damage scaling for bots
 			m_iPlayerSpatOn = victim;
 		}
 	}
