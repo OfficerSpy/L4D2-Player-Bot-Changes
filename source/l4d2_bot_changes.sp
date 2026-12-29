@@ -132,7 +132,7 @@ public Action Player_OnTakeDamageAlive(int victim, int &attacker, int &inflictor
 		if (IsValidSurvivorBot(victim))
 		{
 			//Don't do bot scaling for bots
-			m_bHitBySpit = true;
+			m_iPlayerSpatOn = victim;
 		}
 	}
 	
@@ -155,9 +155,14 @@ public Action Player_OnTakeDamageAlive(int victim, int &attacker, int &inflictor
 
 public void Player_OnTakeDamageAlivePost(int victim, int attacker, int inflictor, float damage, int damagetype, int weapon, const float damageForce[3], const float damagePosition[3], int damagecustom)
 {
-	if (m_bHitBySpit)
+	if (m_iPlayerSpatOn > 0)
 	{
-		SDKHooks_TakeDamage(victim, inflictor, attacker, 0.1, DMG_SPITTER_ACID, _, _, _, true);
+		//So, this might look a bit strange, but in addition to reverting our variable, we are also applying a bit of fake damage here
+		//to tell the actual "nextbot" of the bot that they entered spit
+		//We are bypassing the hooks here to avoid a recursion
+		m_iPlayerSpatOn = 0;
+		SDKHooks_TakeDamage(victim, -1, -1, 0.1, DMG_SPITTER_ACID, _, _, _, true);
+		m_iPlayerSpatOn = -1;
 	}
 	
 	//Clear the reviving player
@@ -266,7 +271,7 @@ public void Witch_OnTakeDamagePost(int victim, int attacker, int inflictor, floa
 
 public MRESReturn DHookCallback_IsBot_Post(int pThis, DHookReturn hReturn)
 {
-	if (m_iPlayerReviving == pThis || m_bPropHit || m_bGasCanHit || m_bCarHit || m_bCarTouched || m_bWitchHit)
+	if (m_iPlayerSpatOn > 0 || m_iPlayerReviving == pThis || m_bPropHit || m_bGasCanHit || m_bCarHit || m_bCarTouched || m_bWitchHit)
 	{
 		hReturn.Value = false;
 		
