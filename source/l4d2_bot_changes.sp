@@ -165,7 +165,7 @@ public void Player_OnTakeDamageAlivePost(int victim, int attacker, int inflictor
 		//to tell the actual "nextbot" of the bot that they entered spit and can handle their nextbot behavior appropriately
 		m_iPlayerSpatOn = 0;
 		
-		//Don't actually hurt me, we just need to damage ourselves so the CBaseCombatCharacter::OnTakeDamage_Alive check passes to reach CTerrorPlayer::OnHurtBySpit
+		//Don't actually hurt me, we just need to damage ourselves so the CBaseCombatCharacter::OnTakeDamage_Alive check passes through to reach CTerrorPlayer::OnHurtBySpit
 		int iOldTakeDamage = GetEntProp(victim, Prop_Data, "m_takedamage");
 		SetEntProp(victim, Prop_Data, "m_takedamage", DAMAGE_EVENTS_ONLY);
 		SDKHooks_TakeDamage(victim, -1, -1, 0.0, DMG_SPITTER_ACID, _, _, _, true); //We are bypassing the hooks here to avoid a recursion
