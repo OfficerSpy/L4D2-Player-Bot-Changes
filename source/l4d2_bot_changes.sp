@@ -129,7 +129,7 @@ public Action Player_OnTakeDamageAlive(int victim, int &attacker, int &inflictor
 {
 	if (pbc_bot_survivor_normal_spit_damage.BoolValue && damagetype & DMG_SPITTER_ACID)
 	{
-		//TODO: somehow do this and also notify the bot they were spat on it
+		//TODO: somehow do this and also notify the bot they were spat on it into their nextbot pointer
 	}
 	
 	if (pbc_bot_survivor_reset_revive.BoolValue)
