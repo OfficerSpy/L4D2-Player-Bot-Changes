@@ -127,6 +127,11 @@ public void OnEntityCreated(int entity, const char[] classname)
 
 public Action Player_OnTakeDamageAlive(int victim, int &attacker, int &inflictor, float &damage, int &damagetype, int &weapon, float damageForce[3], float damagePosition[3], int damagecustom)
 {
+	if (pbc_bot_survivor_normal_spit_damage.BoolValue && damagetype & DMG_SPITTER_ACID)
+	{
+		//TODO: somehow do this and also notify the bot they were spat on it
+	}
+	
 	if (pbc_bot_survivor_reset_revive.BoolValue)
 	{
 		if (IsIncapacitated(victim) && GetClientTeam(victim) == TEAM_SURVIVOR && IsBeingRevived(victim) && !IsHangingFromLedge(victim))
