@@ -7,6 +7,8 @@
 
 // #define DEBUG_DETOURS
 
+#define DAMAGE_EVENTS_ONLY	1
+
 #define TEAM_SURVIVOR	2
 #define TEAM_ZOMBIE	3
 
