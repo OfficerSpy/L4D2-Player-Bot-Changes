@@ -158,7 +158,7 @@ public void Player_OnTakeDamageAlivePost(int victim, int attacker, int inflictor
 	if (m_iPlayerSpatOn > 0)
 	{
 		//So, this might look a bit strange, but in addition to reverting our variable, we are also applying a bit of fake damage here
-		//to tell the actual "nextbot" of the bot that they entered spit
+		//to tell the actual "nextbot" of the bot that they entered spit and can handle their nextbot behavior appropriately
 		//We are bypassing the hooks here to avoid a recursion
 		m_iPlayerSpatOn = 0;
 		SDKHooks_TakeDamage(victim, -1, -1, 0.1, DMG_SPITTER_ACID, _, _, _, true);
