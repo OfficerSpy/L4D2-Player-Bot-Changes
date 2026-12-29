@@ -175,8 +175,11 @@ public void Player_OnTakeDamageAlivePost(int victim, int attacker, int inflictor
 		m_iPlayerSpatOn = -1;
 	}
 	
-	//Clear the reviving player
-	m_iPlayerReviving = -1;
+	if (m_iPlayerReviving != -1)
+	{
+		//Clear the reviving player
+		m_iPlayerReviving = -1;
+	}
 }
 
 public Action PropPhysics_OnTakeDamage(int victim, int &attacker, int &inflictor, float &damage, int &damagetype, int &weapon, float damageForce[3], float damagePosition[3], int damagecustom)
