@@ -22,6 +22,7 @@ enum //explosion_t
 	EXPLOSION_FIREWORKS = 3
 };
 
+static int m_iPlayerSpatOn = -1;
 static int m_iPlayerReviving = -1;
 static bool m_bPropHit;
 static bool m_bGasCanHit;
@@ -36,7 +37,7 @@ ConVar pbc_bot_survivor_damage_gascan;
 ConVar pbc_bot_spitter_damage_gascan;
 ConVar pbc_bot_survivor_trigger_car_alarm;
 ConVar pbc_bot_survivor_startle_witch;
-ConVar pbc_bot_survivor_damage_from_spit;
+ConVar pbc_bot_survivor_normal_spit_damage;
 ConVar pbc_bot_survivor_reset_revive;
 
 public Plugin myinfo = 
@@ -55,7 +56,7 @@ public void OnPluginStart()
 	pbc_bot_spitter_damage_gascan = CreateConVar("sm_pbc_bot_spitter_damage_gascan", "1", "Let spitter bots damage gas cans", FCVAR_NOTIFY);
 	pbc_bot_survivor_trigger_car_alarm = CreateConVar("sm_pbc_bot_survivor_trigger_car_alarm", "1", "Let survivor bots trigger car alarms", FCVAR_NOTIFY);
 	pbc_bot_survivor_startle_witch = CreateConVar("sm_pbc_bot_survivor_startle_witch", "1", "Let survivor bots startle the wandering witch", FCVAR_NOTIFY);
-	pbc_bot_survivor_damage_from_spit = CreateConVar("sm_pbc_bot_survivor_damage_from_spit", "1.0", "Multiplier for how much damage bots take from spitter acid", FCVAR_NOTIFY);
+	pbc_bot_survivor_normal_spit_damage = CreateConVar("sm_pbc_bot_survivor_startle_witch", "1", "Let survivor bots startle the wandering witch", FCVAR_NOTIFY);
 	pbc_bot_survivor_reset_revive = CreateConVar("sm_pbc_bot_survivor_reset_revive", "1", "Force bots to stop reviving players when hit by an infected", FCVAR_NOTIFY);
 	
 	GameData hGamedata = new GameData("l4d2.playerbotchanges");
@@ -76,6 +77,7 @@ public void OnPluginStart()
 
 public void OnMapStart()
 {
+	m_iPlayerSpatOn = -1;
 	m_iPlayerReviving = -1;
 	m_bPropHit = false;
 	m_bGasCanHit = false;
@@ -161,7 +163,13 @@ public void Player_OnTakeDamageAlivePost(int victim, int attacker, int inflictor
 		//to tell the actual "nextbot" of the bot that they entered spit and can handle their nextbot behavior appropriately
 		//We are bypassing the hooks here to avoid a recursion
 		m_iPlayerSpatOn = 0;
+		
+		//Don't actually hurt me, we just need to damage ourselves greater than 0.0 so the initialDamage check passes to reach CTerrorPlayer::OnHurtBySpit
+		int iOldTakeDamage = GetEntProp(victim, Prop_Data, "m_takedamage");
+		SetEntProp(victim, Prop_Data, "m_takedamage", DAMAGE_EVENTS_ONLY);
 		SDKHooks_TakeDamage(victim, -1, -1, 0.1, DMG_SPITTER_ACID, _, _, _, true);
+		SetEntProp(victim, Prop_Data, "m_takedamage", iOldTakeDamage);
+		
 		m_iPlayerSpatOn = -1;
 	}
 	
