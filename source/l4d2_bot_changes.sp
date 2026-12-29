@@ -56,7 +56,7 @@ public void OnPluginStart()
 	pbc_bot_spitter_damage_gascan = CreateConVar("sm_pbc_bot_spitter_damage_gascan", "1", "Let spitter bots damage gas cans", FCVAR_NOTIFY);
 	pbc_bot_survivor_trigger_car_alarm = CreateConVar("sm_pbc_bot_survivor_trigger_car_alarm", "1", "Let survivor bots trigger car alarms", FCVAR_NOTIFY);
 	pbc_bot_survivor_startle_witch = CreateConVar("sm_pbc_bot_survivor_startle_witch", "1", "Let survivor bots startle the wandering witch", FCVAR_NOTIFY);
-	pbc_bot_survivor_normal_spit_damage = CreateConVar("sm_pbc_bot_survivor_startle_witch", "1", "Let survivor bots startle the wandering witch", FCVAR_NOTIFY);
+	pbc_bot_survivor_normal_spit_damage = CreateConVar("sm_pbc_bot_survivor_startle_witch", "1", "Normalize the damage from spit bots take", FCVAR_NOTIFY);
 	pbc_bot_survivor_reset_revive = CreateConVar("sm_pbc_bot_survivor_reset_revive", "1", "Force bots to stop reviving players when hit by an infected", FCVAR_NOTIFY);
 	
 	GameData hGamedata = new GameData("l4d2.playerbotchanges");
@@ -161,13 +161,12 @@ public void Player_OnTakeDamageAlivePost(int victim, int attacker, int inflictor
 	{
 		//So, this might look a bit strange, but in addition to reverting our variable, we are also applying a bit of fake damage here
 		//to tell the actual "nextbot" of the bot that they entered spit and can handle their nextbot behavior appropriately
-		//We are bypassing the hooks here to avoid a recursion
 		m_iPlayerSpatOn = 0;
 		
 		//Don't actually hurt me, we just need to damage ourselves so the CBaseCombatCharacter::OnTakeDamage_Alive check passes to reach CTerrorPlayer::OnHurtBySpit
 		int iOldTakeDamage = GetEntProp(victim, Prop_Data, "m_takedamage");
 		SetEntProp(victim, Prop_Data, "m_takedamage", DAMAGE_EVENTS_ONLY);
-		SDKHooks_TakeDamage(victim, -1, -1, 0.0, DMG_SPITTER_ACID, _, _, _, true);
+		SDKHooks_TakeDamage(victim, -1, -1, 0.0, DMG_SPITTER_ACID, _, _, _, true); //We are bypassing the hooks here to avoid a recursion
 		SetEntProp(victim, Prop_Data, "m_takedamage", iOldTakeDamage);
 		
 		//Clear who is being spat on
