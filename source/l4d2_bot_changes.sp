@@ -164,12 +164,13 @@ public void Player_OnTakeDamageAlivePost(int victim, int attacker, int inflictor
 		//We are bypassing the hooks here to avoid a recursion
 		m_iPlayerSpatOn = 0;
 		
-		//Don't actually hurt me, we just need to damage ourselves greater than 0.0 so the initialDamage check passes to reach CTerrorPlayer::OnHurtBySpit
+		//Don't actually hurt me, we just need to damage ourselves so the CBaseCombatCharacter::OnTakeDamage_Alive check passes to reach CTerrorPlayer::OnHurtBySpit
 		int iOldTakeDamage = GetEntProp(victim, Prop_Data, "m_takedamage");
 		SetEntProp(victim, Prop_Data, "m_takedamage", DAMAGE_EVENTS_ONLY);
-		SDKHooks_TakeDamage(victim, -1, -1, 0.1, DMG_SPITTER_ACID, _, _, _, true);
+		SDKHooks_TakeDamage(victim, -1, -1, 0.0, DMG_SPITTER_ACID, _, _, _, true);
 		SetEntProp(victim, Prop_Data, "m_takedamage", iOldTakeDamage);
 		
+		//Clear who is being spat on
 		m_iPlayerSpatOn = -1;
 	}
 	
