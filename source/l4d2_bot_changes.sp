@@ -129,7 +129,11 @@ public Action Player_OnTakeDamageAlive(int victim, int &attacker, int &inflictor
 {
 	if (pbc_bot_survivor_normal_spit_damage.BoolValue && damagetype & DMG_SPITTER_ACID)
 	{
-		//TODO: somehow do this and also notify the bot they were spat on it into their nextbot pointer
+		if (IsValidSurvivorBot(victim))
+		{
+			//Don't do bot scaling for bots
+			m_bHitBySpit = true;
+		}
 	}
 	
 	if (pbc_bot_survivor_reset_revive.BoolValue)
@@ -151,6 +155,11 @@ public Action Player_OnTakeDamageAlive(int victim, int &attacker, int &inflictor
 
 public void Player_OnTakeDamageAlivePost(int victim, int attacker, int inflictor, float damage, int damagetype, int weapon, const float damageForce[3], const float damagePosition[3], int damagecustom)
 {
+	if (m_bHitBySpit)
+	{
+		SDKHooks_TakeDamage(victim, inflictor, attacker, 0.1, DMG_SPITTER_ACID, _, _, _, true);
+	}
+	
 	//Clear the reviving player
 	m_iPlayerReviving = -1;
 }
