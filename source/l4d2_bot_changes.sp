@@ -133,7 +133,7 @@ public Action Player_OnTakeDamageAlive(int victim, int &attacker, int &inflictor
 {
 	if (pbc_bot_survivor_normal_spit_damage.BoolValue && damagetype & DMG_SPITTER_ACID)
 	{
-		if (IsValidSurvivorBot(victim))
+		if (IsValidSurvivorBot(victim) */ && m_iPlayerSpatOn == -1 */)
 		{
 			//Don't do bot damage scaling for bots
 			m_iPlayerSpatOn = victim;
