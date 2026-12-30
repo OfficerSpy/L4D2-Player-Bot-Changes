@@ -1,0 +1,51 @@
+"Games"
+{
+	"left4dead2"
+	{
+		"Offsets"
+		{
+			"CBasePlayer::IsBot"
+			{
+				"windows"	"477"
+				"linux"		"478"
+			}
+			"CTerrorWeapon::TrySwing"
+			{
+				"windows"	"435"
+				"linux"		"437"
+			}
+		}
+		"Functions"
+		{
+			"CBasePlayer::IsBot"
+			{
+				"offset"	"CBasePlayer::IsBot"
+				"hooktype"	"entity"
+				"return"	"bool"
+				"this"		"entity"
+			}
+			"CTerrorWeapon::TrySwing"
+			{
+				"offset"	"CTerrorWeapon::TrySwing"
+				"hooktype"	"entity"
+				"return"	"void"
+				"this"		"entity"
+				"arguments"
+				{
+					"attackInterval"
+					{
+						"type"	"float"
+					}
+					"swingDuration"
+					{
+						"type"	"float"
+					}
+					"range"
+					{
+						"type"	"float"
+					}
+				}
+			}
+		}
+	}
+}
