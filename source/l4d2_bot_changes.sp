@@ -58,7 +58,7 @@ public void OnPluginStart()
 	pbc_bot_spitter_damage_gascan = CreateConVar("sm_pbc_bot_spitter_damage_gascan", "1", "Let spitter bots damage gas cans", FCVAR_NOTIFY);
 	pbc_bot_survivor_trigger_car_alarm = CreateConVar("sm_pbc_bot_survivor_trigger_car_alarm", "1", "Let survivor bots trigger car alarms", FCVAR_NOTIFY);
 	pbc_bot_survivor_startle_witch = CreateConVar("sm_pbc_bot_survivor_startle_witch", "1", "Let survivor bots startle the wandering witch", FCVAR_NOTIFY);
-	pbc_bot_survivor_normal_spit_damage = CreateConVar("sm_pbc_bot_survivor_startle_witch", "1", "Normalize the damage from spit bots take", FCVAR_NOTIFY);
+	pbc_bot_survivor_normal_spit_damage = CreateConVar("sm_pbc_bot_survivor_normal_spit_damage", "1", "Normalize the damage from spit bots take", FCVAR_NOTIFY);
 	pbc_bot_survivor_reset_revive = CreateConVar("sm_pbc_bot_survivor_reset_revive", "1", "Force bots to stop reviving players when hit by an infected", FCVAR_NOTIFY);
 	
 	GameData hGamedata = new GameData("l4d2.playerbotchanges");
@@ -133,7 +133,7 @@ public Action Player_OnTakeDamageAlive(int victim, int &attacker, int &inflictor
 {
 	if (pbc_bot_survivor_normal_spit_damage.BoolValue && damagetype & DMG_SPITTER_ACID)
 	{
-		if (IsValidSurvivorBot(victim) */ && m_iPlayerSpatOn == -1 */)
+		if (IsValidSurvivorBot(victim) /* && m_iPlayerSpatOn == -1 /*)
 		{
 			//Don't do bot damage scaling for bots
 			m_iPlayerSpatOn = victim;
