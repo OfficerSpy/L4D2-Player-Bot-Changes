@@ -69,7 +69,10 @@ public void OnPluginStart()
 	int iFailCount = 0;
 	
 	if (!RegisterHook(hGamedata, m_hIsBot, "CBasePlayer::IsBot"))
+	{
 		iFailCount++;
+		LogError("Failed to setup hook for CBasePlayer::IsBot!");
+	}
 	
 	if (iFailCount > 0)
 		ThrowError("GameData file has %d problem(s)!", iFailCount);
@@ -133,7 +136,7 @@ public Action Player_OnTakeDamageAlive(int victim, int &attacker, int &inflictor
 {
 	if (pbc_bot_survivor_normal_spit_damage.BoolValue && damagetype & DMG_SPITTER_ACID)
 	{
-		if (IsValidSurvivorBot(victim) /* && m_iPlayerSpatOn == -1 /*)
+		if (IsValidSurvivorBot(victim) /* && m_iPlayerSpatOn == -1 */)
 		{
 			//Don't do bot damage scaling for bots
 			m_iPlayerSpatOn = victim;
