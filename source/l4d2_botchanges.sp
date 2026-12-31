@@ -42,6 +42,14 @@ ConVar pbc_bot_survivor_startle_witch;
 ConVar pbc_bot_survivor_normal_spit_damage;
 ConVar pbc_bot_survivor_reset_revive;
 
+#if defined EXTRA_HOOKS
+static DynamicHook m_hTrySwing;
+
+static bool m_bShoving;
+
+ConVar pbc_bot_survivor_melee_fatigue;
+#endif
+
 public Plugin myinfo = 
 {
 	name = "Player Bot Changes",
@@ -61,6 +69,10 @@ public void OnPluginStart()
 	pbc_bot_survivor_normal_spit_damage = CreateConVar("sm_pbc_bot_survivor_normal_spit_damage", "1", "Normalize the damage from spit bots take", FCVAR_NOTIFY);
 	pbc_bot_survivor_reset_revive = CreateConVar("sm_pbc_bot_survivor_reset_revive", "1", "Force bots to stop reviving players when hit by an infected", FCVAR_NOTIFY);
 	
+#if defined EXTRA_HOOKS
+	pbc_bot_survivor_melee_fatigue = CreateConVar("sm_pbc_bot_survivor_melee_fatigue", "1", "Bots suffer from melee fatigue", FCVAR_NOTIFY);
+#endif
+	
 	GameData hGamedata = new GameData("l4d2.playerbotchanges");
 	
 	if (!hGamedata)
@@ -73,6 +85,14 @@ public void OnPluginStart()
 		iFailCount++;
 		LogError("Failed to setup hook for CBasePlayer::IsBot!");
 	}
+	
+#if defined EXTRA_HOOKS
+	if (!RegisterHook(hGamedata, m_hTrySwing, "CTerrorWeapon::TrySwing"))
+	{
+		iFailCount++;
+		LogError("Failed to setup hook for CTerrorWeapon::TrySwing!");
+	}
+#endif
 	
 	hGamedata.Close();
 	
@@ -89,6 +109,10 @@ public void OnMapStart()
 	m_bCarHit = false;
 	m_bCarTouched = false;
 	m_bWitchHit = false;
+	
+#if defined EXTRA_HOOKS
+	m_bShoving = false;
+#endif
 }
 
 public void OnClientPutInServer(int client)
@@ -287,7 +311,11 @@ public void Witch_OnTakeDamagePost(int victim, int attacker, int inflictor, floa
 
 public MRESReturn DHookCallback_IsBot_Post(int pThis, DHookReturn hReturn)
 {
+#if defined EXTRA_HOOKS
+	if (m_iPlayerSpatOn > 0 || m_iPlayerReviving == pThis || m_bPropHit || m_bGasCanHit || m_bCarHit || m_bCarTouched || m_bWitchHit || m_bShoving)
+#else
 	if (m_iPlayerSpatOn > 0 || m_iPlayerReviving == pThis || m_bPropHit || m_bGasCanHit || m_bCarHit || m_bCarTouched || m_bWitchHit)
+#endif
 	{
 		hReturn.Value = false;
 		
@@ -300,6 +328,25 @@ public MRESReturn DHookCallback_IsBot_Post(int pThis, DHookReturn hReturn)
 	
 	return MRES_Ignored;
 }
+
+#if defined EXTRA_HOOKS
+public MRESReturn DHookCallback_TrySwing_Pre(int pThis, DHookParam hParams)
+{
+	if (IsNextBotPlayer(pThis))
+	{
+		//No shove penalty!
+		m_bShoving = true;
+	}
+	
+	return MRES_Ignored;
+}
+
+public MRESReturn DHookCallback_TrySwing_Post(int pThis, DHookParam hParams)
+{
+	m_bShoving = false;
+	return MRES_Ignored;
+}
+#endif
 
 bool IsIncapacitated(int client)
 {
