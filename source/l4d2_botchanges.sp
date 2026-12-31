@@ -336,7 +336,7 @@ public MRESReturn DHookCallback_TrySwing_Pre(int pThis, DHookParam hParams)
 {
 	if (pbc_bot_survivor_shove_penalty.BoolValue)
 	{
-		if (IsNextBotPlayer(pThis))
+		if (IsNextBotPlayer(GetOwnerEntity(pThis)))
 		{
 			//Give shove penalty
 			m_bShoving = true;
