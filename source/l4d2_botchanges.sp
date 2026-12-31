@@ -334,10 +334,13 @@ public MRESReturn DHookCallback_IsBot_Post(int pThis, DHookReturn hReturn)
 #if defined EXTRA_HOOKS
 public MRESReturn DHookCallback_TrySwing_Pre(int pThis, DHookParam hParams)
 {
-	if (IsNextBotPlayer(pThis))
+	if (pbc_bot_survivor_shove_penalty.BoolValue)
 	{
-		//No shove penalty!
-		m_bShoving = true;
+		if (IsNextBotPlayer(pThis))
+		{
+			//Give shove penalty
+			m_bShoving = true;
+		}
 	}
 	
 	return MRES_Ignored;
