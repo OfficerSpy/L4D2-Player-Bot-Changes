@@ -47,7 +47,7 @@ static DynamicHook m_hTrySwing;
 
 static bool m_bShoving;
 
-ConVar pbc_bot_survivor_melee_fatigue;
+ConVar pbc_bot_survivor_shove_penalty;
 #endif
 
 public Plugin myinfo = 
@@ -70,7 +70,7 @@ public void OnPluginStart()
 	pbc_bot_survivor_reset_revive = CreateConVar("sm_pbc_bot_survivor_reset_revive", "1", "Force bots to stop reviving players when hit by an infected", FCVAR_NOTIFY);
 	
 #if defined EXTRA_HOOKS
-	pbc_bot_survivor_melee_fatigue = CreateConVar("sm_pbc_bot_survivor_melee_fatigue", "1", "Bots suffer from melee fatigue", FCVAR_NOTIFY);
+	pbc_bot_survivor_shove_penalty = CreateConVar("sm_pbc_bot_survivor_shove_penalty", "1", "Bots suffer from melee fatigue", FCVAR_NOTIFY);
 #endif
 	
 	GameData hGamedata = new GameData("l4d2.playerbotchanges");
