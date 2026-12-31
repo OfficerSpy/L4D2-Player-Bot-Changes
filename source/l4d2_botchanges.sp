@@ -74,10 +74,10 @@ public void OnPluginStart()
 		LogError("Failed to setup hook for CBasePlayer::IsBot!");
 	}
 	
+	hGamedata.Close();
+	
 	if (iFailCount > 0)
 		ThrowError("GameData file has %d problem(s)!", iFailCount);
-	
-	hGamedata.Close();
 }
 
 public void OnMapStart()
